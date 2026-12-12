@@ -49,11 +49,26 @@ class LocalFirewallService : VpnService() {
         stopFilter(updatePreference = false)
         val prefs = RuleStore(this).prefs.first()
         val connectivity = getSystemService(ConnectivityManager::class.java)
-        val underlying = underlyingNetworks?.firstOrNull()
-        val network = underlying ?: connectivity.allNetworks.firstOrNull { candidate ->
-            val candidateCaps = connectivity.getNetworkCapabilities(candidate)
-            candidateCaps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true ||
-                candidateCaps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
+
+        // VpnService does not expose an `underlyingNetworks` property. Inspect the
+        // active network first, then fall back to connected physical networks.
+        // The active network may be this VPN itself, so accept only Wi-Fi/mobile.
+        val activeNetwork = connectivity.activeNetwork
+        val activeCapabilities = activeNetwork?.let { network ->
+            connectivity.getNetworkCapabilities(network)
+        }
+        val activeIsPhysical =
+            activeCapabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true ||
+                activeCapabilities?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
+
+        val network = if (activeIsPhysical) {
+            activeNetwork
+        } else {
+            connectivity.allNetworks.firstOrNull { candidate ->
+                val candidateCaps = connectivity.getNetworkCapabilities(candidate)
+                candidateCaps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true ||
+                    candidateCaps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
+            }
         }
         val caps = network?.let { connectivity.getNetworkCapabilities(it) }
         val wifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
