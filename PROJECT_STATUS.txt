@@ -1,1 +1,19 @@
-Project archive generated. Source has not been compiled or run. Android SDK, emulator, and Gradle were unavailable in the generation environment. See README.md for implemented and unsupported feature boundaries.
+Kyro Firewall 0.2.0 source update.
+
+Implemented in this source update:
+- Compose UI with System / Light / Dark theme selection.
+- Installed-app list with name / UID sorting, search, system-app visibility, disabled-app visibility, and no-INTERNET-permission filter.
+- Separate per-app Wi-Fi and mobile-data rule sets persisted in DataStore.
+- Local VPN package filtering selects the Wi-Fi or mobile rule set based on the detected underlying network when the VPN service starts.
+- Advanced settings include configurable VPN interface IPv4 address.
+- JSON settings/rule export and import through Android document picker.
+- Technical information and developer credits with GitHub profile link.
+- Updated launcher vector icon and GitHub Actions workflow.
+
+Important limitations:
+- This remains a packet-drop VPN prototype. It does not forward permitted traffic or provide NetGuard's full transparent TCP/UDP proxy.
+- Network-specific rules are selected when the VPN service starts. Restart the firewall after changing the active network type; automatic seamless reconfiguration is not implemented.
+- Screen-state automation, roaming enforcement, timed auto-enable, delayed screen-off behavior, connection logging, packet inspection, traffic filtering, live speed graphs, and PCAP are not implemented. Their preferences are displayed as saved/planned controls where present and are explicitly marked as not enforced.
+- Default Wi-Fi/mobile block switches are stored preferences only; per-app Wi-Fi/mobile switches are the effective rules in this build.
+- The VPN foreground-service notification is required by Android and remains visible while the service runs.
+- Source has not been compiled or tested on a physical Android device in this environment. Use the GitHub Actions workflow to compile it.
