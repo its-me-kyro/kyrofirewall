@@ -40,7 +40,6 @@ import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
-
     private val store by lazy { RuleStore(this) }
     private var pendingStart by mutableStateOf(false)
 
@@ -72,7 +71,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContent {
             val prefs by store.prefs.collectAsState(initial = FirewallPrefs())
             val apps by produceState(initialValue = emptyList<AppEntry>()) { value = loadApps() }
@@ -96,7 +94,6 @@ class MainActivity : ComponentActivity() {
 
     private fun loadApps(): List<AppEntry> {
         val pm = packageManager
-
         @Suppress("DEPRECATION")
         val installed = pm.getInstalledApplications(PackageManager.GET_DISABLED_COMPONENTS)
         return installed.map { info ->
@@ -119,31 +116,12 @@ class MainActivity : ComponentActivity() {
 
     private fun requestStart() {
         val intent = VpnService.prepare(this)
-
-        if (intent != null) {
-            pendingStart = true
-            vpnConsent.launch(intent)
-        } else {
-            startFirewall()
-        }
+        if (intent != null) { pendingStart = true; vpnConsent.launch(intent) } else startFirewall()
     }
 
     private fun startFirewall() {
-        val intent = Intent(
-            this,
-            LocalFirewallService::class.java
-        ).setAction(LocalFirewallService.ACTION_START)
-
-        androidx.core.content.ContextCompat.startForegroundService(
-            this,
-            intent
-        )
-    }
-
-    private fun stopFirewall() {
-        stopService(
-            Intent(this, LocalFirewallService::class.java)
-        )
+        val intent = Intent(this, LocalFirewallService::class.java).setAction(LocalFirewallService.ACTION_START)
+        androidx.core.content.ContextCompat.startForegroundService(this, intent)
     }
 
     private fun stopFirewall() {
